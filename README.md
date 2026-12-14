@@ -23,6 +23,10 @@ has the stuck YaOS app store fixed.
 
 ## Документация
 
+- [**Release v2.0.0 — большое руководство, 85 страниц**](https://github.com/broguesty-boop/yandex-station-max/releases/tag/v2.0.0) —
+  15 глав, 12 playbook’ов восстановления, диагностика, справочник команд:
+  PDF, HTML, Markdown + архив файлов для станции.
+- [`manual/`](manual/) — исходники руководства по главам (Markdown).
 - [`README-ROOT.md`](README-ROOT.md) — root, persistence, OTA-блок, доступ,
   scrcpy, общий порядок.
 - [`docs/STORE-FIX.md`](docs/STORE-FIX.md) — почему магазин висел 40 секунд:
@@ -31,8 +35,8 @@ has the stuck YaOS app store fixed.
   ключи API/SSH, root-консоль, ограничения безопасности.
 - [`docs/FULL-GUIDE.md`](docs/FULL-GUIDE.md) — полный исходный гайд по
   проекту (доп. приложения, voice bridge, AirPlay, Spotify, station-bot).
-- [**Release v1.0.0**](https://github.com/broguesty-boop/yandex-station-max/releases/tag/v1.0.0) —
-  то же руководство одним файлом: PDF (26 страниц), HTML и Markdown.
+- [Release v1.0.0](https://github.com/broguesty-boop/yandex-station-max/releases/tag/v1.0.0) —
+  предыдущая версия руководства: PDF (26 страниц), HTML и Markdown.
 - [`AGENT.md`](AGENT.md) — инженерный мануал для агентов/автоматизации.
 - Прочие разборы: [`QUASAR_GUIDE.md`](QUASAR_GUIDE.md),
   [`AIRPLAY2.md`](AIRPLAY2.md), [`RESEARCH_TV_APPS.md`](RESEARCH_TV_APPS.md),
@@ -69,6 +73,7 @@ has the stuck YaOS app store fixed.
 device/      watchdog и сервисные скрипты для станции (wd2.sh, store-fix.sh, ...)
 configs/     dnsmasq/nginx/odm/quasar-bridge конфиги
 scripts/     хостовые скрипты установки/обновления (00_setup_host.sh ...)
+manual/      исходники большого руководства (16 глав, Markdown)
 gemini-app/  исходники скрытого приложения + build.ps1
 station-bot/ Telegram-бот управления станцией (Go)
 spotify/     Spotify Connect (librespot) обвязка
