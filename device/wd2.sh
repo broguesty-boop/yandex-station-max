@@ -30,6 +30,10 @@ if [ ! -f $H ]; then
   } > $H
 fi
 grep -q "updater.mobile.yandex.net" $H || echo "0.0.0.0         updater.mobile.yandex.net" >> $H
+# The lite-kit DNS used to enable ADB keeps hijacking quasar.yandex.net to
+# its own (closed) IP. Pin the real frontend so the store/io.sdk keep working
+# even if DHCP hands out that DNS again after a reboot.
+grep -q "quasar.yandex.net" $H || echo "213.180.193.230 quasar.yandex.net" >> $H
 chmod 644 $H
 mount | grep -q "on /system/etc/hosts " || mount --bind $H /system/etc/hosts 2>>$R
 

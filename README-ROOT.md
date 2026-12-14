@@ -85,6 +85,25 @@ ssh -p 2222 -i /path/to/id_station root@<STATION_IP>
 Дополнительно можно заблокировать OTA-домены на роутере — но и без этого
 загрузка обновления невозможна.
 
+## Магазин приложений (`com.yandex.devices.appstore`)
+
+Системный магазин открывался, но каталог висел на skeleton-заглушках ~40 с
+и падал в `InterruptedIOException: timeout`. Причина — DNS-подмена
+`quasar.yandex.net` стендом lite-kit (он отвечал своим IP вместо
+`213.180.193.230`), через который `io.sdk` держит транспорт магазина.
+
+Фикс: нормальный DNS (`ndc resolver setnetdns 100 77.88.8.8 1.1.1.1`) плюс
+постоянный пин в `/data/local/tmp/hosts`:
+
+```
+213.180.193.230 quasar.yandex.net
+```
+
+Watchdog пересоздаёт hosts при boot, так что фикс переживает перезагрузку.
+Полный разбор и проверка — [`docs/STORE-FIX.md`](docs/STORE-FIX.md),
+перезапуск магазина — `store-restart.vbs` или
+`sh /data/local/tmp/store-fix.sh restart`.
+
 ## Удалённое управление экраном (как VNC)
 
 - scrcpy 5.1 (Windows x64) кладётся в `scrcpy/` рядом со скриптами

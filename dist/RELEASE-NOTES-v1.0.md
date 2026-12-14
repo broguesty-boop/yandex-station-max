@@ -15,6 +15,29 @@ SoC Amlogic S905X2 / Mali-G31.
 | `Yandex-Station-Max-Guide-v1.0.pdf` | PDF, A4 | читать с телефона/планшета, печать |
 | `Yandex-Station-Max-Guide-v1.0.html` | HTML + CSS | читать в браузере, тёмная типографика, таблицы |
 | `Yandex-Station-Max-Guide-v1.0.md` | Markdown | исходник, удобно править и диффать |
+| `station-max-device-files-v1.0.zip` | ZIP, 95 файлов | скрипты и конфиги, которые ставятся на станцию |
+
+SHA256 архива с файлами:
+
+```
+48812E95E0231528CC46480A60E63365B8683C75F8A3D4EC5B4D64F4C440483D
+```
+
+## Архив `station-max-device-files-v1.0.zip`
+
+Не прошивка. Внутри — то, что реально раскладывается по станции:
+
+- `device/` — `wd2.sh`, `zz-root.rc`, `store-fix.sh`, install-скрипты,
+  диагностика магазина и сети;
+- `odm-configs/` — init-юниты и скрипты для `/odm/etc/init`, `/odm/bin`
+  (adbd, dropbear, permissive watchdog, su);
+- `scripts/` — host-side шаги `00`–`05` (downgrade, exploit, apps, bridge);
+- `README-ROOT.md`, `docs/STORE-FIX.md`, `LICENSE`, `NOTICE.md`,
+  `README-DEVICE-FILES.md`.
+
+Чего в архиве нет: образов прошивки, бинарей `permissive`/`rootd`/
+`dropbearmulti`, приватных ключей, keystore и APK. Откуда их взять —
+написано в `README-DEVICE-FILES.md`.
 
 ## Содержание
 
