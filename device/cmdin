@@ -1,0 +1,5 @@
+#!/system/bin/sh
+echo "$(date) cmdin ran uid=$(id -u) ctx=$(cat /proc/self/attr/current 2>/dev/null)" >> /data/local/tmp/cmdin.log
+/odm/bin/fix-enforce.sh &
+/odm/bin/start-dropbear.sh &
+/odm/bin/adbd-watchdog.sh &

@@ -1,0 +1,9 @@
+service enforce_wd /system/bin/sh /data/local/tmp/wd2.sh
+    class main
+    user root
+    group root shell
+    seclabel u:r:shell:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start enforce_wd
