@@ -31,6 +31,8 @@ has the stuck YaOS app store fixed.
   ключи API/SSH, root-консоль, ограничения безопасности.
 - [`docs/FULL-GUIDE.md`](docs/FULL-GUIDE.md) — полный исходный гайд по
   проекту (доп. приложения, voice bridge, AirPlay, Spotify, station-bot).
+- [**Release v1.0.0**](https://github.com/broguesty-boop/yandex-station-max/releases/tag/v1.0.0) —
+  то же руководство одним файлом: PDF (26 страниц), HTML и Markdown.
 - [`AGENT.md`](AGENT.md) — инженерный мануал для агентов/автоматизации.
 - Прочие разборы: [`QUASAR_GUIDE.md`](QUASAR_GUIDE.md),
   [`AIRPLAY2.md`](AIRPLAY2.md), [`RESEARCH_TV_APPS.md`](RESEARCH_TV_APPS.md),
