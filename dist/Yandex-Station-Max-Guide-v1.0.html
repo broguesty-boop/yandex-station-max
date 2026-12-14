@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Yandex Station Max — полное руководство v1.0</title>
+<style>
+  :root { --fg:#1c1e21; --muted:#5b6470; --acc:#d6336c; --line:#e3e6ea;
+          --code:#f4f6f8; --bg:#ffffff; }
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--fg); }
+  body { font: 11.5pt/1.55 "Segoe UI", "PT Sans", Arial, sans-serif;
+         max-width: 940px; margin: 0 auto; padding: 28px 34px 60px; }
+  .cover { border-bottom: 3px solid var(--acc); padding-bottom: 18px;
+           margin-bottom: 26px; }
+  .cover .kicker { color: var(--acc); font-weight:700; letter-spacing:.12em;
+                   text-transform:uppercase; font-size:9.5pt; }
+  .cover h1 { font-size: 26pt; line-height:1.15; margin:.25em 0 .2em; }
+  .cover .meta { color: var(--muted); font-size:10pt; }
+  h1, h2, h3, h4 { line-height:1.25; page-break-after: avoid; }
+  h2 { font-size:17pt; margin:1.5em 0 .55em; padding-bottom:.2em;
+       border-bottom:1px solid var(--line); page-break-before: always; }
+  h2:first-of-type { page-break-before: avoid; }
+  h3 { font-size:13pt; margin:1.25em 0 .45em; }
+  h4 { font-size:11.5pt; margin:1em 0 .35em; }
+  p { margin:.55em 0; orphans:3; widows:3; }
+  a { color:#0b66c3; text-decoration:none; }
+  ul, ol { margin:.4em 0 .7em; padding-left:1.5em; }
+  li { margin:.22em 0; }
+  code { background:var(--code); border:1px solid var(--line); border-radius:4px;
+         padding:.06em .32em; font: 9.8pt/1.4 "Cascadia Mono", Consolas, monospace; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:10px 12px; overflow-x:auto; white-space:pre-wrap;
+        word-break:break-word; page-break-inside: avoid; }
+  pre code { background:none; border:0; padding:0; font-size:9.4pt; }
+  table { border-collapse:collapse; width:100%; margin:.8em 0 1em;
+          font-size:10.2pt; page-break-inside: avoid; }
+  th, td { border:1px solid var(--line); padding:6px 9px; text-align:left;
+           vertical-align:top; }
+  th { background:#f7f8fa; }
+  blockquote { margin:.7em 0; padding:.4em .9em; border-left:3px solid var(--acc);
+               background:#fdf3f7; color:#3a3f46; }
+  hr { border:0; border-top:1px solid var(--line); margin:1.6em 0; }
+  .foot { margin-top:34px; padding-top:12px; border-top:1px solid var(--line);
+          color:var(--muted); font-size:9pt; }
+  @media print { a { color:inherit; } .cover h1 { font-size:23pt; } }
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="kicker">Yandex Station Max &middot; yandexstation_2 &middot; YNDX-0008</div>
+  <h1>Root, OTA block, scrcpy,<br>hidden Gemini &amp; store fix</h1>
+  <div class="meta">Полное руководство &middot; версия 1.0 &middot; 14.12.2026 &middot;
+    прошивка PPR1.180610.011.5000000921 &middot; Android 9 (SDK 28)</div>
+</header>
+<h1>Yandex Station Max — полное руководство v1.0</h1>
+<p><strong>Root · постоянство · блокировка OTA · scrcpy · скрытый Gemini · фикс магазина</strong></p>
+<p>Проверено на живой колонке:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Модель</td>
+<td>Yandex Station Max, <code class="notranslate">yandexstation_2</code>, YNDX-0008 (также YNDX-00052 / YNDX-00053)</td>
+</tr>
+<tr>
+<td>Прошивка</td>
+<td><code class="notranslate">PPR1.180610.011.5000000921</code>, сборка 16.10.2026</td>
+</tr>
+<tr>
+<td>Ядро</td>
+<td>4.9.113 (Amlogic S905X2, Mali-G31)</td>
+</tr>
+<tr>
+<td>Android</td>
+<td>9 (SDK 28), YaOS_X</td>
+</tr>
+<tr>
+<td>Дата проверки</td>
+<td>14.12.2026</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Ниже <code class="notranslate">&lt;STATION_IP&gt;</code> — адрес колонки в локальной сети. Все команды с пометкой<br>
+<code class="notranslate">root</code> выполняются в shell с uid=0 (через SSH или <code class="notranslate">su</code>).</p>
+<hr>
+<h2>Содержание</h2>
+<ol>
+<li><a href="#1-%D0%BA%D0%BE%D1%80%D0%BE%D1%82%D0%BA%D0%BE-%D1%87%D1%82%D0%BE-%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B8%D1%82%D1%81%D1%8F">Коротко: что получится</a></li>
+<li><a href="#2-%D1%83%D1%81%D1%82%D1%80%D0%BE%D0%B9%D1%81%D1%82%D0%B2%D0%BE-%D0%B8-%D0%BF%D0%BB%D0%B0%D1%82%D1%84%D0%BE%D1%80%D0%BC%D0%B0">Устройство и платформа</a></li>
+<li><a href="#3-%D0%BF%D0%BE%D0%BB%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5-root">Получение root</a></li>
+<li><a href="#4-%D0%BF%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D1%81%D1%82%D0%B2%D0%BE-root-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5-%D0%BF%D0%B5%D1%80%D0%B5%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8">Постоянство root после перезагрузки</a></li>
+<li><a href="#5-%D0%B1%D0%BB%D0%BE%D0%BA%D0%B8%D1%80%D0%BE%D0%B2%D0%BA%D0%B0-ota">Блокировка OTA</a></li>
+<li><a href="#6-%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF-adb-%D0%B8-ssh">Доступ: ADB и SSH</a></li>
+<li><a href="#7-%D1%83%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5-%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%BE%D0%BC-%D1%81-%D0%BF%D0%BA-scrcpy">Управление экраном с ПК (scrcpy)</a></li>
+<li><a href="#8-%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD-%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B9-%D0%BF%D0%BE%D1%87%D0%B5%D0%BC%D1%83-%D0%B2%D0%B8%D1%81%D0%B5%D0%BB-%D0%B8-%D0%BA%D0%B0%D0%BA-%D0%BF%D0%BE%D1%87%D0%B8%D0%BD%D0%B5%D0%BD">Магазин приложений: почему висел и как починен</a></li>
+<li><a href="#9-%D1%81%D0%BA%D1%80%D1%8B%D1%82%D0%BE%D0%B5-%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5-gemini">Скрытое приложение Gemini</a></li>
+<li><a href="#10-%D0%B4%D0%B8%D0%B0%D0%B3%D0%BD%D0%BE%D1%81%D1%82%D0%B8%D0%BA%D0%B0-%D0%B8-%D0%B2%D0%BE%D1%81%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5">Диагностика и восстановление</a></li>
+<li><a href="#11-%D1%87%D0%B5%D0%BA-%D0%BB%D0%B8%D1%81%D1%82-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5-%D0%BF%D0%B5%D1%80%D0%B5%D0%B7%D0%B0%D0%B3%D1%80%D1%83%D0%B7%D0%BA%D0%B8">Чек-лист после перезагрузки</a></li>
+<li><a href="#12-%D1%88%D0%BF%D0%B0%D1%80%D0%B3%D0%B0%D0%BB%D0%BA%D0%B0-%D0%BA%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4">Шпаргалка команд</a></li>
+<li><a href="#13-%D0%B1%D0%B5%D0%B7%D0%BE%D0%BF%D0%B0%D1%81%D0%BD%D0%BE%D1%81%D1%82%D1%8C-%D0%B8-%D0%BE%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%87%D0%B5%D0%BD%D0%B8%D1%8F">Безопасность и ограничения</a></li>
+<li><a href="#14-%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-%D0%B8-%D0%B1%D0%BB%D0%B0%D0%B3%D0%BE%D0%B4%D0%B0%D1%80%D0%BD%D0%BE%D1%81%D1%82%D0%B8">Лицензия и благодарности</a></li>
+</ol>
+<hr>
+<h2>1. Коротко: что получится</h2>
+<ul>
+<li><strong>Root без заводского сброса и без даунгрейда.</strong> GPU-эксплойт Mali<br>
+(<a title="CVE-2022-36449" data-hovercard-type="advisory" data-hovercard-url="/advisories/GHSA-ff7h-mhv4-853x/hovercard" href="https://github.com/advisories/GHSA-ff7h-mhv4-853x">CVE-2022-36449</a>) переключает SELinux в permissive и выдаёт root shell.<br>
+Работает на <code class="notranslate">5000000921</code> и на заводской <code class="notranslate">20201111</code> (разные оффсеты).</li>
+<li><strong>Root переживает перезагрузку.</strong> init-сервис в <code class="notranslate">/odm/etc/init/</code> запускает<br>
+watchdog, который каждые 15 секунд возвращает permissive, поднимает ADB<br>
+<code class="notranslate">:5555</code> и SSH <code class="notranslate">:2222</code>, чинит hosts и сетевые правила.</li>
+<li><strong>OTA заблокирован тремя слоями.</strong> hosts, iptables/ip6tables по uid<br>
+обновлятора, appops. Обновление не скачивается и не устанавливается.</li>
+<li><strong>Экран и управление с ПК.</strong> scrcpy поверх ADB: мышь, клавиатура, звука нет<br>
+(Android 9 не умеет audio forwarding).</li>
+<li><strong>Скрытое ИИ-приложение.</strong> <code class="notranslate">com.station.gemini</code> без иконки в лаунчере:<br>
+чат с Gemini, автоподбор рабочей модели, root-консоль по кнопке или<br>
+префиксу <code class="notranslate">!</code>.</li>
+<li><strong>Магазин больше не висит.</strong> Причина была не в самом магазине, а в<br>
+DNS-подмене <code class="notranslate">quasar.yandex.net</code> на заглушку стенда lite-kit.</li>
+</ul>
+<hr>
+<h2>2. Устройство и платформа</h2>
+<p>Станция Макс — это Android TV (YaOS_X), а не Buildroot/quasar, как младшие<br>
+модели. Что важно для модификации:</p>
+<ul>
+<li><code class="notranslate">ro.yndx.quasar.platform = yandexstation_2</code>, <code class="notranslate">ro.yndx.build.os = YaOS_X</code>;</li>
+<li>verified boot: vbmeta locked, device_state green — прямое изменение<br>
+<code class="notranslate">system</code>/<code class="notranslate">boot</code> невозможно, нужен именно runtime-эксплойт;</li>
+<li><code class="notranslate">/odm</code> — единственный раздел, который можно менять и который доживает до<br>
+следующей прошивки (но <strong>не</strong> до OTA);</li>
+<li><code class="notranslate">init</code> читает <code class="notranslate">*.rc</code> из <code class="notranslate">/odm/etc/init/</code> и запускает сервисы — это и есть<br>
+точка входа для persistence;</li>
+<li>обновлятор <code class="notranslate">com.yandex.launcher.updaterapp</code> (uid 10034) — protected-<br>
+приложение: <code class="notranslate">pm disable</code>/<code class="notranslate">pm suspend</code>/<code class="notranslate">am force-stop</code> системой запрещены.</li>
+</ul>
+<p>Полезные свойства:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">getprop ro.build.display.id        <span class="pl-c"><span class="pl-c">#</span> PPR1.180610.011.5000000921</span>
+getprop ro.build.date              <span class="pl-c"><span class="pl-c">#</span> Fri Oct 16 14:40:01 MSK 2026</span>
+getprop ro.build.fingerprint
+getprop ro.yndx.build.os           <span class="pl-c"><span class="pl-c">#</span> YaOS_X</span>
+getprop ro.yndx.quasar.platform    <span class="pl-c"><span class="pl-c">#</span> yandexstation_2</span></pre></div>
+<hr>
+<h2>3. Получение root</h2>
+<h3>3.1. Шаг 1: включить ADB по сети</h3>
+<p>На Макс одного <code class="notranslate">config.system_config.adbd</code> недостаточно: ADB включает<br>
+<code class="notranslate">com.yandex.tv.services.platform</code>, читая ответ сервера на <code class="notranslate">/get_sync_info</code>.<br>
+Стенд <a href="https://github.com/krevetkqqq/lite-kit">lite-kit</a> поднимает DNS+HTTPS<br>
+и отдаёт:</p>
+<div class="highlight highlight-source-json"><pre class="notranslate">{
+  <span class="pl-ent">"adbd"</span>: { <span class="pl-ent">"remoteActivation"</span>: <span class="pl-c1">true</span> },
+  <span class="pl-ent">"com.yandex.tv.services.platform"</span>: { <span class="pl-ent">"adbEnabled"</span>: <span class="pl-c1">true</span> }
+}</pre></div>
+<p>После этого колонка открывает <code class="notranslate">:5555</code>, и появляется <code class="notranslate">adb shell</code> с<br>
+<code class="notranslate">uid=2000(shell)</code>, SELinux <code class="notranslate">Enforcing</code>.</p>
+<blockquote>
+<p>Важно: этот же стенд подменяет DNS. Если оставить его DNS-сервер в<br>
+настройках станции, он продолжит отвечать на <code class="notranslate">quasar.yandex.net</code> своим<br>
+адресом и сломает магазин (см. раздел 8). После включения ADB верните<br>
+нормальный DNS.</p>
+</blockquote>
+<h3>3.2. Шаг 2: эксплойт Mali</h3>
+<p>Бинарь <code class="notranslate">permissive</code> собирается из<br>
+<a href="https://github.com/qprots/station-max">qprots/station-max</a> (<a title="CVE-2022-36449" data-hovercard-type="advisory" data-hovercard-url="/advisories/GHSA-ff7h-mhv4-853x/hovercard" href="https://github.com/advisories/GHSA-ff7h-mhv4-853x">CVE-2022-36449</a>,<br>
+несколько GPU-буферов + перезапись байта <code class="notranslate">selinux_enforcing</code>).</p>
+<p>Оффсеты:</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Прошивка</th>
+<th>Адрес</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">5000000921</code> (наша)</td>
+<td><code class="notranslate">0x291352c</code></td>
+</tr>
+<tr>
+<td>заводская <code class="notranslate">20201111</code></td>
+<td><code class="notranslate">0x2a5052c</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Команды:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb push permissive /data/local/tmp/permissive
+adb shell chmod 755 /data/local/tmp/permissive
+adb shell /data/local/tmp/permissive esc-flip 0x291352c 1 0   <span class="pl-c"><span class="pl-c">#</span> Enforcing -&gt; 0</span>
+adb shell /data/local/tmp/permissive esc-shell                <span class="pl-c"><span class="pl-c">#</span> root shell</span></pre></div>
+<p><code class="notranslate">esc-shell</code> даёт <code class="notranslate">uid=0</code>, полные capabilities, но домен <code class="notranslate">shell</code> — поэтому<br>
+<code class="notranslate">getenforce</code> показывает <code class="notranslate">Permissive</code> только пока watchdog повторяет<br>
+<code class="notranslate">esc-flip</code>. Сам по себе <code class="notranslate">esc-shell</code> после перезагрузки не выживает.</p>
+<p>Проверка:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb shell id            <span class="pl-c"><span class="pl-c">#</span> uid=0(root) gid=0(root)</span>
+adb shell getenforce    <span class="pl-c"><span class="pl-c">#</span> Permissive</span></pre></div>
+<p>Если эксплойт не сработал с первого раза — повторите: нестабильность<br>
+ожидаема, watchdog это переживает.</p>
+<hr>
+<h2>4. Постоянство root после перезагрузки</h2>
+<h3>4.1. init-сервис</h3>
+<p><code class="notranslate">/odm/etc/init/zz-root.rc</code>:</p>
+<pre class="notranslate"><code class="notranslate">service enforce_wd /system/bin/sh /data/local/tmp/wd2.sh
+    class late_start
+    user root
+    group root
+    oneshot
+    seclabel u:r:shell:s0
+
+on property:sys.boot_completed=1
+    start enforce_wd
+</code></pre>
+<p>Сервис стартует после <code class="notranslate">boot_completed</code>, когда <code class="notranslate">/data</code> уже смонтирован.</p>
+<h3>4.2. Watchdog <code class="notranslate">wd2.sh</code></h3>
+<p>Что делает <code class="notranslate">/data/local/tmp/wd2.sh</code>:</p>
+<ol>
+<li><strong>SELinux.</strong> Читает <code class="notranslate">/sys/fs/selinux/enforce</code>; если <code class="notranslate">1</code> — повторяет<br>
+<code class="notranslate">esc-flip</code> тем же оффсетом. Проверка каждые 15 секунд.</li>
+<li><strong>ADB.</strong> <code class="notranslate">setprop service.adb.tcp.port 5555</code>, перезапускает adbd при<br>
+необходимости.</li>
+<li><strong>Dropbear.</strong> Поднимает <code class="notranslate">/odm/bin/dropbear</code> на <code class="notranslate">:2222</code>, готовит<br>
+<code class="notranslate">/data/dropbear/etc</code> (passwd, shells) и bind-монтирует его в<br>
+<code class="notranslate">/system/etc</code>, чтобы <code class="notranslate">getpwnam</code> работал.</li>
+<li><strong>Ключи.</strong> <code class="notranslate">chmod 700/600</code> на <code class="notranslate">.ssh</code>, при наличии<br>
+<code class="notranslate">/data/local/tmp/gemini_authorized_key</code> добавляет строку в<br>
+<code class="notranslate">authorized_keys</code>.</li>
+<li><strong>hosts.</strong> Пересоздаёт <code class="notranslate">/system/etc/hosts</code> c<br>
+<code class="notranslate">0.0.0.0 updater.mobile.yandex.net</code> и bind-монтирует поверх.</li>
+<li><strong>Сеть.</strong> Возвращает <code class="notranslate">iptables</code>/<code class="notranslate">ip6tables</code> REJECT для uid 10034.</li>
+<li><strong>appops.</strong> <code class="notranslate">RUN_IN_BACKGROUND ignore</code> для обновлятора.</li>
+</ol>
+<p>Лог: <code class="notranslate">/data/local/tmp/wd2.log</code> (chmod 666, чтобы читать без root).</p>
+<h3>4.3. Почему watchdog, а не просто <code class="notranslate">su</code></h3>
+<p>Эксплойт перезаписывает байт в памяти ядра. Любой сброс SELinux в <code class="notranslate">1</code><br>
+(например, <code class="notranslate">setenforce 1</code> от system_server или перезагрузка) отменяет<br>
+результат. Watchdog возвращает состояние и держит инфраструктуру (adb, ssh,<br>
+DNS/hosts, правила) в одном месте.</p>
+<h3>4.4. Проверка после ребута</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb connect <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555
+adb -s <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555 shell id
+adb -s <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555 shell getenforce
+ssh -p 2222 -i id_station root@<span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span> <span class="pl-s"><span class="pl-pds">'</span>uptime; getprop init.svc.enforce_wd<span class="pl-pds">'</span></span></pre></div>
+<p>Ожидаемо: порты открываются через ~40–80 секунд, <code class="notranslate">uid=0</code>,<br>
+<code class="notranslate">Permissive</code>, <code class="notranslate">init.svc.enforce_wd = running</code>.</p>
+<hr>
+<h2>5. Блокировка OTA</h2>
+<h3>5.1. Зачем</h3>
+<p>Прошивка новее <code class="notranslate">5000000921</code> меняет ядро. Оффсет <code class="notranslate">0x291352c</code> перестаёт<br>
+указывать на <code class="notranslate">selinux_enforcing</code> — root умирает. Плюс после 21.10.2026<br>
+Яндекс закрыл DNS-сценарий включения ADB, так что заново его не открыть.<br>
+Anti-rollback может запретить и откат. Вывод: обновляться нельзя.</p>
+<h3>5.2. Три слоя</h3>
+<p><strong>Слой 1 — hosts.</strong></p>
+<pre class="notranslate"><code class="notranslate">127.0.0.1       localhost
+::1             ip6-localhost
+0.0.0.0         updater.mobile.yandex.net
+</code></pre>
+<p>Файл лежит в <code class="notranslate">/data/local/tmp/hosts</code>, bind-монтируется поверх<br>
+<code class="notranslate">/system/etc/hosts</code> при каждом boot.</p>
+<p><strong>Слой 2 — iptables/ip6tables.</strong></p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">iptables  -A OUTPUT -m owner --uid-owner 10034 -j REJECT
+ip6tables -A OUTPUT -m owner --uid-owner 10034 -j REJECT</pre></div>
+<p>REJECT по uid, а не по домену: обновлятор не сможет скачать ничего, даже<br>
+если сменит хост. Глобальное правило «REJECT по строке<br>
+<code class="notranslate">updater.mobile.yandex.net</code> на 443» из ранних версий <strong>удалено</strong> — оно<br>
+проверяло каждый TLS-пакет на устройстве и заметно замедляло сеть.</p>
+<p><strong>Слой 3 — appops.</strong></p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">cmd appops <span class="pl-c1">set</span> com.yandex.launcher.updaterapp RUN_IN_BACKGROUND ignore</pre></div>
+<p>Плюс force-stop обновлятора при загрузке.</p>
+<h3>5.3. Проверка</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">ping -c1 updater.mobile.yandex.net     <span class="pl-c"><span class="pl-c">#</span> 127.0.0.1</span>
+iptables -L OUTPUT -n -v <span class="pl-k">|</span> grep 10034  <span class="pl-c"><span class="pl-c">#</span> счётчик пакетов растёт</span>
+cmd appops get com.yandex.launcher.updaterapp RUN_IN_BACKGROUND
+ps -A <span class="pl-k">|</span> grep updaterapp                <span class="pl-c"><span class="pl-c">#</span> пусто</span></pre></div>
+<p>Счётчики <code class="notranslate">REJECT</code> на живой станции растут (обновлятор periodically<br>
+пытается достучаться) — это нормально и означает, что блок работает.</p>
+<hr>
+<h2>6. Доступ: ADB и SSH</h2>
+<h3>6.1. ADB</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb connect <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555
+adb -s <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555 shell
+adb -s <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555 install -r app.apk
+adb -s <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555 logcat -d <span class="pl-k">|</span> grep ...</pre></div>
+<h3>6.2. SSH root</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">ssh -p 2222 -i id_station root@<span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span></pre></div>
+<p>Ключ — ed25519 без пароля. Публичная часть лежит в<br>
+<code class="notranslate">/data/dropbear/.ssh/authorized_keys</code>, приватная — только у вас<br>
+(<code class="notranslate">id_station</code>, в репозиторий не входит).</p>
+<p>Полезные проверки:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">ssh -p 2222 -i id_station root@<span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span> <span class="pl-s"><span class="pl-pds">'</span>id; getenforce; hostname<span class="pl-pds">'</span></span>
+ssh -p 2222 -i id_station root@<span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span> <span class="pl-s"><span class="pl-pds">'</span>cat /data/local/tmp/wd2.log<span class="pl-pds">'</span></span></pre></div>
+<h3>6.3. Если SSH пропал, а ADB жив</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb shell <span class="pl-s"><span class="pl-pds">"</span>nohup sh /data/local/tmp/wd2.sh &gt;/dev/null 2&gt;&amp;1 &amp;<span class="pl-pds">"</span></span></pre></div>
+<p>Watchdog поднимет dropbear заново.</p>
+<hr>
+<h2>7. Управление экраном с ПК (scrcpy)</h2>
+<h3>7.1. Установка</h3>
+<ol>
+<li>Скачайте Windows x64 сборку scrcpy:<br>
+<a href="https://github.com/Genymobile/scrcpy/releases">https://github.com/Genymobile/scrcpy/releases</a>.</li>
+<li>Распакуйте в <code class="notranslate">scrcpy/</code> рядом со скриптами (<code class="notranslate">scrcpy.exe</code>, <code class="notranslate">adb.exe</code>).</li>
+<li>Запустите <code class="notranslate">station-control.vbs</code> (или ярлык «Yandex Station Max»).</li>
+</ol>
+<p>Скрипт сам делает <code class="notranslate">adb connect</code>, будит экран (<code class="notranslate">KEYCODE_WAKEUP</code>) и открывает<br>
+окно без консоли. Диагностический вариант с логами —<br>
+<code class="notranslate">station-control-debug.cmd</code>.</p>
+<h3>7.2. Управление</h3>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Действие</th>
+<th>Как</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Тап</td>
+<td>ЛКМ</td>
+</tr>
+<tr>
+<td>Свайп</td>
+<td>ЛКМ + перетаскивание</td>
+</tr>
+<tr>
+<td>Назад</td>
+<td>ПКМ / <code class="notranslate">Alt+B</code> / <code class="notranslate">Backspace</code></td>
+</tr>
+<tr>
+<td>Домой</td>
+<td>СКМ / <code class="notranslate">Alt+H</code></td>
+</tr>
+<tr>
+<td>Меню</td>
+<td><code class="notranslate">Alt+M</code> (если поддерживается)</td>
+</tr>
+<tr>
+<td>DPAD</td>
+<td>стрелки</td>
+</tr>
+<tr>
+<td>OK</td>
+<td>Enter</td>
+</tr>
+<tr>
+<td>Громкость</td>
+<td><code class="notranslate">Alt+↑</code> / <code class="notranslate">Alt+↓</code></td>
+</tr>
+<tr>
+<td>Питание</td>
+<td><code class="notranslate">Alt+P</code></td>
+</tr>
+<tr>
+<td>Полный экран</td>
+<td><code class="notranslate">Alt+F</code></td>
+</tr>
+<tr>
+<td>Вставить текст с ПК</td>
+<td><code class="notranslate">Alt+Shift+V</code></td>
+</tr>
+<tr>
+<td>Синхронизировать буфер</td>
+<td><code class="notranslate">Alt+V</code></td>
+</tr>
+<tr>
+<td>Скриншот</td>
+<td><code class="notranslate">Alt+S</code> (в папку запуска)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h3>7.3. Ограничения</h3>
+<ul>
+<li><strong>Звука нет.</strong> Audio forwarding появился в Android 11; здесь 9. Звук идёт<br>
+с самой колонки.</li>
+<li><strong>Задержка</strong> 40–120 мс по Wi-Fi/Ethernet — норма для ТВ.</li>
+<li>При обрыве сети scrcpy переподключается сам (<code class="notranslate">--tcpip</code>), но окно может<br>
+потемнеть на несколько секунд.</li>
+</ul>
+<hr>
+<h2>8. Магазин приложений: почему висел и как починен</h2>
+<h3>8.1. Симптом</h3>
+<p><code class="notranslate">com.yandex.devices.appstore</code> (системный, <code class="notranslate">/system/priv-app/YandexAppStore</code>,<br>
+3.369.x) открывается мгновенно, но каталог не грузится: бесконечные<br>
+skeleton-заглушки, пустые «Кинотеатры». Через ~40 секунд в logcat:</p>
+<pre class="notranslate"><code class="notranslate">E AppStoreCatalogRepository: exception in getAppCatalog - Request failed
+E AppStoreCatalogRepository: java.io.IOException: Request failed
+E AppStoreCatalogRepository: Caused by: java.io.InterruptedIOException: timeout
+E AppStoreCatalogRepository: Caused by: mg.e: Request rpc.alice.yandex.net/gproxy/get_app_catalog failed.
+E AppStoreCatalogRepository: Caused by: java.io.IOException: Canceled
+</code></pre>
+<h3>8.2. Кто на самом деле ходит в сеть</h3>
+<p>У процесса магазина (uid 10033) <strong>нет сетевых сокетов</strong>. Запрос каталога<br>
+выполняет системный <code class="notranslate">com.yandex.io.sdk</code> (uid 10039): магазин биндится к<br>
+<code class="notranslate">com.yandex.io.sdk/.iocom.IoSdkIoComHostService</code> и использует его<br>
+IoCom-транспорт. Поэтому <code class="notranslate">ss</code>/<code class="notranslate">/proc/net/tcp</code> по uid магазина пусты, а<br>
+виноват «чужой» процесс — это сильно путает диагностику.</p>
+<p>Пока каталог висит, <code class="notranslate">io.sdk</code> держит ESTABLISHED-соединение к<br>
+<code class="notranslate">quasar.yandex.net</code> (213.180.193.230:443), но данные не идут: он использует<br>
+уже открытый мёртвый канал.</p>
+<h3>8.3. Корень зла: DNS-подмена</h3>
+<p>DNS-сервер, который станция получает по DHCP (<code class="notranslate">179.254.167.126</code>, PTR<br>
+<code class="notranslate">astral.infra.otomir23.me</code> — VPS стенда lite-kit), отвечает:</p>
+<pre class="notranslate"><code class="notranslate">quasar.yandex.net.  A    179.254.167.126    # он сам, а не 213.180.193.230
+quasar.yandex.net.  AAAA (пусто)
+</code></pre>
+<p>На этом IP порт 443 закрыт — TLS падает мгновенно. Стенд поднимался, чтобы<br>
+один раз включить ADB, но его DNS продолжает подменять <code class="notranslate">quasar.yandex.net</code><br>
+и после этого. <code class="notranslate">io.sdk</code> кэширует мёртвый адрес, магазин ждёт каталог и<br>
+через ~40 секунд отдаёт <code class="notranslate">InterruptedIOException: timeout</code>.</p>
+<p>Проверить с ПК:</p>
+<div class="highlight highlight-source-powershell"><pre class="notranslate"><span class="pl-c1">Resolve-DnsName</span> quasar.yandex.net <span class="pl-k">-</span>Server <span class="pl-c1">179.254</span>.<span class="pl-c1">167.126</span> <span class="pl-k">-</span>Type A
+<span class="pl-c"><span class="pl-c">#</span> -&gt; 179.254.167.126   (правильно: 213.180.193.230)</span></pre></div>
+<p>Проверить со станции:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">ping -c1 quasar.yandex.net        <span class="pl-c"><span class="pl-c">#</span> покажет 179.254.167.126, если подмена жива</span></pre></div>
+<h3>8.4. Фикс</h3>
+<p><strong>Шаг 1. Вернуть нормальный DNS (сразу).</strong> Android 9 <code class="notranslate">ndc</code> принимает<br>
+<code class="notranslate">&lt;netid&gt; &lt;dns1&gt; &lt;dns2&gt;</code> (без домена):</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">ndc resolver setnetdns 100 77.88.8.8 1.1.1.1
+ndc resolver flushnet 100
+ndc resolver flushdefaultif
+ping -c1 quasar.yandex.net        <span class="pl-c"><span class="pl-c">#</span> -&gt; 213.180.193.230</span></pre></div>
+<p><code class="notranslate">netid</code> Ethernet обычно <code class="notranslate">100</code> (<code class="notranslate">dumpsys connectivity</code> → <code class="notranslate">network{100}</code>).</p>
+<p><strong>Шаг 2. Закрепить навсегда.</strong> Один из вариантов:</p>
+<ul>
+<li>прописать DNS вручную в настройках станции (<code class="notranslate">77.88.8.8</code>, <code class="notranslate">1.1.1.1</code>);</li>
+<li>на роутере/DHCP-сервере перестать отдавать <code class="notranslate">179.254.167.126</code>;</li>
+<li>починить стенд, чтобы он отвечал на <code class="notranslate">quasar.yandex.net</code> настоящим адресом;</li>
+<li>либо hosts-пин (быстро, но привязан к IP Яндекса):</li>
+</ul>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>213.180.193.230 quasar.yandex.net<span class="pl-pds">"</span></span> <span class="pl-k">&gt;&gt;</span> /system/etc/hosts</pre></div>
+<p><strong>Шаг 3. Перезапустить магазин.</strong> Пакет protected: <code class="notranslate">am force-stop</code><br>
+игнорируется, <code class="notranslate">kill</code> из shell запрещён. Нужен root:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">sh /data/local/tmp/store-fix.sh restart
+sh /data/local/tmp/store-fix.sh status</pre></div>
+<p><code class="notranslate">store-fix.sh</code> делает <code class="notranslate">kill -9</code> + <code class="notranslate">am start</code> (для режима <code class="notranslate">hard</code> ещё чистит<br>
+кэш). Ярлык для Windows — <code class="notranslate">store-restart.vbs</code><br>
+(<code class="notranslate">STATION_IP</code>, <code class="notranslate">STATION_KEY</code>).</p>
+<h3>8.5. Как проверить</h3>
+<ul>
+<li><code class="notranslate">ping -c1 quasar.yandex.net</code> → <code class="notranslate">213.180.193.230</code>;</li>
+<li>магазин показывает каталог через несколько секунд, без 40-секундного<br>
+таймаута;</li>
+<li>в logcat нет <code class="notranslate">getAppCatalog ... timeout</code>.</li>
+</ul>
+<h3>8.6. Хронология диагностики (чтобы не повторять)</h3>
+<ol>
+<li>40-секундный таймаут стабильно воспроизводился после <code class="notranslate">kill -9</code> магазина.</li>
+<li>Перезапуск <code class="notranslate">io.sdk</code> сам по себе не помогал — DNS-ответ не менялся.</li>
+<li><code class="notranslate">tcpdump</code> на станции: после старта магазина резолвится<br>
+<code class="notranslate">egress.yandex.net</code>, затем <code class="notranslate">quasar.yandex.net</code>, но TCP к настоящему IP<br>
+нет — io.sdk использует старый мёртвый канал.</li>
+<li><code class="notranslate">curl</code> со станции с <code class="notranslate">--resolve quasar.yandex.net:443:213.180.193.230</code><br>
+работал (TLS 0.11 с), с адресом из DNS — падал мгновенно.</li>
+<li>После смены DNS через <code class="notranslate">ndc</code> каталог начал грузиться.</li>
+</ol>
+<hr>
+<h2>9. Скрытое приложение Gemini</h2>
+<h3>9.1. Что это</h3>
+<p>Нативное Android-приложение <code class="notranslate">com.station.gemini</code>, minSdk 28, без AndroidX,<br>
+~25 КБ. Тёмный ТВ-интерфейс, чат с Gemini на русском, автоподбор модели и<br>
+root-консоль. В лаунчере иконки нет.</p>
+<h3>9.2. Скрытность</h3>
+<p>В манифесте у activity нет <code class="notranslate">MAIN/LAUNCHER</code>:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb shell cmd package resolve-activity --brief \
+  -a android.intent.action.MAIN \
+  -c android.intent.category.LAUNCHER com.station.gemini
+<span class="pl-c"><span class="pl-c">#</span> No activity found</span></pre></div>
+<p>Запуск — только явным intent'ом:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb shell am start -n com.station.gemini/.MainActivity
+adb shell am start -n com.station.gemini/.MainActivity --es prompt <span class="pl-s"><span class="pl-pds">"</span>вопрос<span class="pl-pds">"</span></span></pre></div>
+<p>На Windows: <code class="notranslate">gemini-station.vbs</code> поднимает ADB/scrcpy (если окна нет) и<br>
+открывает приложение; ярлык создаёт <code class="notranslate">make-gemini-shortcut.ps1</code>.</p>
+<h3>9.3. Автоподбор модели</h3>
+<ol>
+<li><code class="notranslate">GET /v1beta/models</code> — список доступных ключу моделей.</li>
+<li>Сортировка по свежести: Gemini 4 (<code class="notranslate">neon</code> → <code class="notranslate">hydrogen</code> → <code class="notranslate">carbon</code> →<br>
+<code class="notranslate">argon</code>) → 3.8 → 3.7 → 3.6 → 3.5 → 3.1, стабильные раньше <code class="notranslate">preview</code>.</li>
+<li>Проверка каждого кандидата реальным <code class="notranslate">generateContent</code> с непустым ответом.</li>
+<li>Первая рабочая модель кэшируется в <code class="notranslate">SharedPreferences</code> (<code class="notranslate">model_v2</code>).</li>
+<li>При 404/429/5xx кэш сбрасывается и поиск повторяется.</li>
+</ol>
+<p>На момент проверки: <code class="notranslate">gemini-4-hydrogen</code> — рабочая; <code class="notranslate">4-neon</code> и <code class="notranslate">4-carbon</code> —<br>
+429 по квоте; <code class="notranslate">4-argon</code> — 404. Модели 4-й серии думают долго, таймаут<br>
+запроса — 180 с.</p>
+<h3>9.4. Root-консоль</h3>
+<ul>
+<li>Кнопка <strong>ROOT</strong> справа сверху — диалог ввода команды и вывода.</li>
+<li>Или сообщение в чате с <code class="notranslate">!</code> в начале: <code class="notranslate">!id; getenforce; uptime</code>.</li>
+</ul>
+<p>Механика: приложение кладёт ed25519-ключ (<code class="notranslate">SSH_KEY_B64</code>, base64) в<br>
+<code class="notranslate">files/id_gemini.db</code> и вызывает:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">/odm/bin/dropbearmulti dbclient -y -i <span class="pl-k">&lt;</span>key<span class="pl-k">&gt;</span> -p 2222 root@127.0.0.1 <span class="pl-k">&lt;</span>cmd<span class="pl-k">&gt;</span></pre></div>
+<p>Публичная часть должна быть в <code class="notranslate">/data/dropbear/.ssh/authorized_keys</code>.<br>
+Watchdog добавляет её из <code class="notranslate">/data/local/tmp/gemini_authorized_key</code> при каждом<br>
+boot — ключ переживает перезагрузку и пересоздание <code class="notranslate">/data/dropbear</code>.<br>
+Служебные предупреждения <code class="notranslate">dbclient</code> отфильтровываются.</p>
+<h3>9.5. Сборка</h3>
+<p>Нужны JDK 17 и Android SDK (platform 28, build-tools 34.0.0). Путь — в<br>
+<code class="notranslate">STATION_TOOLS</code> или <code class="notranslate">tools/</code> рядом с репозиторием.</p>
+<div class="highlight highlight-source-powershell"><pre class="notranslate"><span class="pl-smi">$<span class="pl-c1">env:</span>STATION_TOOLS</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span>C:\station-max\tools<span class="pl-pds">"</span></span>
+powershell <span class="pl-k">-</span>NoProfile <span class="pl-k">-</span>ExecutionPolicy Bypass <span class="pl-k">-</span>File .\gemini<span class="pl-k">-</span>app\build.ps1</pre></div>
+<p>Этапы: aapt2 link → javac → d8 → zipalign → apksigner. В конце —<br>
+<code class="notranslate">APK ready: ...</code>. Подпись: <code class="notranslate">gemini-app/gemini.keystore</code>, пароль из<br>
+<code class="notranslate">GEMINI_KS_PASS</code> (по умолчанию <code class="notranslate">gemini123</code> — поменяйте).</p>
+<h3>9.6. Ключи</h3>
+<p><strong>Gemini API</strong> — <code class="notranslate">API_KEY</code> в <code class="notranslate">MainActivity.java</code>, выдаётся на<br>
+<a href="https://aistudio.google.com/apikey" rel="nofollow">https://aistudio.google.com/apikey</a>. Ключ попадает в APK.</p>
+<p><strong>Root-ключ</strong> — сгенерируйте свою пару на станции:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">/odm/bin/dropbearmulti dropbearkey -t ed25519 -f /data/local/tmp/id_gemini.db
+/odm/bin/dropbearmulti dropbearkey -y -f /data/local/tmp/id_gemini.db \
+  <span class="pl-k">|</span> grep <span class="pl-s"><span class="pl-pds">'</span>^ssh-ed25519<span class="pl-pds">'</span></span> <span class="pl-k">&gt;</span> /data/local/tmp/gemini_authorized_key
+base64 -w0 /data/local/tmp/id_gemini.db</pre></div>
+<p>Последняя строка — <code class="notranslate">SSH_KEY_B64</code>. Публичную часть положите на станцию,<br>
+watchdog сам добавит её в <code class="notranslate">authorized_keys</code>. Пересоберите и установите:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb install -r gemini-app/gemini.apk</pre></div>
+<h3>9.7. Безопасность</h3>
+<p>APK содержит приватный ключ с root-доступом. Любой, у кого есть APK и<br>
+доступ в LAN, получает root. Не раздавайте APK. При утечке удалите строку<br>
+ключа из <code class="notranslate">authorized_keys</code> и <code class="notranslate">gemini_authorized_key</code>, пересоберите с новой<br>
+парой.</p>
+<hr>
+<h2>10. Диагностика и восстановление</h2>
+<h3>10.1. Watchdog не запустился</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb shell <span class="pl-s"><span class="pl-pds">"</span>cat /data/local/tmp/wd2.log<span class="pl-pds">"</span></span>
+adb shell <span class="pl-s"><span class="pl-pds">"</span>getprop init.svc.enforce_wd<span class="pl-pds">"</span></span>
+adb shell <span class="pl-s"><span class="pl-pds">"</span>ps -A | grep wd2<span class="pl-pds">"</span></span></pre></div>
+<p>Если пусто:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb shell <span class="pl-s"><span class="pl-pds">"</span>nohup sh /data/local/tmp/wd2.sh &gt;/dev/null 2&gt;&amp;1 &amp;<span class="pl-pds">"</span></span></pre></div>
+<h3>10.2. SELinux снова Enforcing</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb shell getenforce
+adb shell /data/local/tmp/permissive esc-flip 0x291352c 1 0
+adb shell getenforce</pre></div>
+<p>Если не помогает — проверьте, что прошивка всё ещё <code class="notranslate">5000000921</code><br>
+(<code class="notranslate">getprop ro.build.display.id</code>). Другое ядро = другой оффсет.</p>
+<h3>10.3. ADB offline / не подключается</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">adb disconnect
+adb connect <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555</pre></div>
+<p>Если порт закрыт:</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">ssh ... <span class="pl-s"><span class="pl-pds">'</span>setprop service.adb.tcp.port 5555; stop adbd; start adbd<span class="pl-pds">'</span></span></pre></div>
+<h3>10.4. Магазин завис</h3>
+<p>См. раздел 8: сначала DNS, потом <code class="notranslate">store-fix.sh restart</code>. Не пытайтесь<br>
+<code class="notranslate">am force-stop</code> — пакет protected.</p>
+<h3>10.5. Gemini не отвечает</h3>
+<ul>
+<li>Проверьте статус-строку: какая модель выбрана.</li>
+<li><code class="notranslate">adb logcat -d | grep -iE 'gemini|AndroidRuntime'</code>.</li>
+<li>Если 404/429/5xx — приложение переищет само; можно форсировать, очистив<br>
+данные: <code class="notranslate">adb shell pm clear com.station.gemini</code> (сбросит и чат).</li>
+<li>Проверьте доступ станции к <code class="notranslate">generativelanguage.googleapis.com</code>.</li>
+</ul>
+<h3>10.6. Полный откат</h3>
+<div class="highlight highlight-source-shell"><pre class="notranslate">rm /odm/etc/init/zz-root.rc
+rm /data/local/tmp/wd2.sh
+reboot</pre></div>
+<p>При желании вернуть <code class="notranslate">enforce=1</code>:<br>
+<code class="notranslate">echo 1 &gt; /sys/fs/selinux/enforce</code> (если позволяет контекст).</p>
+<p>Factory reset удалит приложение и ключи, но вернёт заводскую прошивку —<br>
+root придётся получать заново.</p>
+<hr>
+<h2>11. Чек-лист после перезагрузки</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">adb connect &lt;STATION_IP&gt;:5555</code> проходит</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">ssh -p 2222 ... 'id'</code> → <code class="notranslate">uid=0(root)</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">getenforce</code> → <code class="notranslate">Permissive</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">getprop init.svc.enforce_wd</code> → <code class="notranslate">running</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">iptables -L OUTPUT -n -v | grep 10034</code> — правило на месте</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">ping -c1 updater.mobile.yandex.net</code> → <code class="notranslate">127.0.0.1</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">cmd appops get com.yandex.launcher.updaterapp RUN_IN_BACKGROUND</code> → <code class="notranslate">ignore</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">ping -c1 quasar.yandex.net</code> → <code class="notranslate">213.180.193.230</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> магазин грузит каталог</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">am start -n com.station.gemini/.MainActivity</code> открывает чат</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <code class="notranslate">scrcpy</code> показывает экран</li>
+</ul>
+<hr>
+<h2>12. Шпаргалка команд</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c"><span class="pl-c">#</span> доступ</span>
+adb connect <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555
+adb -s <span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555 shell
+ssh -p 2222 -i id_station root@<span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>
+
+<span class="pl-c"><span class="pl-c">#</span> root</span>
+/data/local/tmp/permissive esc-flip 0x291352c 1 0
+/data/local/tmp/permissive esc-shell
+getenforce<span class="pl-k">;</span> id
+
+<span class="pl-c"><span class="pl-c">#</span> watchdog</span>
+sh /data/local/tmp/wd2.sh
+cat /data/local/tmp/wd2.log
+getprop init.svc.enforce_wd
+
+<span class="pl-c"><span class="pl-c">#</span> OTA</span>
+ping -c1 updater.mobile.yandex.net
+iptables -L OUTPUT -n -v <span class="pl-k">|</span> grep 10034
+cmd appops get com.yandex.launcher.updaterapp RUN_IN_BACKGROUND
+
+<span class="pl-c"><span class="pl-c">#</span> DNS / магазин</span>
+ndc resolver setnetdns 100 77.88.8.8 1.1.1.1
+ndc resolver flushnet 100
+ping -c1 quasar.yandex.net
+sh /data/local/tmp/store-fix.sh restart
+sh /data/local/tmp/store-fix.sh status
+
+<span class="pl-c"><span class="pl-c">#</span> Gemini</span>
+adb shell am start -n com.station.gemini/.MainActivity --es prompt <span class="pl-s"><span class="pl-pds">"</span>привет<span class="pl-pds">"</span></span>
+adb shell cmd package resolve-activity --brief \
+  -a android.intent.action.MAIN \
+  -c android.intent.category.LAUNCHER com.station.gemini
+
+<span class="pl-c"><span class="pl-c">#</span> scrcpy</span>
+scrcpy --tcpip=<span class="pl-k">&lt;</span>STATION_IP<span class="pl-k">&gt;</span>:5555 --no-audio --stay-awake --max-fps 30</pre></div>
+<hr>
+<h2>13. Безопасность и ограничения</h2>
+<ul>
+<li><strong>Только своё устройство и своя сеть.</strong> Root-доступ и модификация<br>
+прошивки нарушают гарантию и могут превратить колонку в кирпич.</li>
+<li><strong>Не обновляйте прошивку.</strong> OTA убивает root; anti-rollback может<br>
+запретить откат.</li>
+<li><strong>Ключи.</strong> Приватный SSH-ключ и API-ключ Gemini в APK — не публикуйте<br>
+собранный APK и не коммитьте <code class="notranslate">id_station</code>, <code class="notranslate">gemini.keystore</code>,<br>
+<code class="notranslate">gemini-app/gemini.apk</code>.</li>
+<li><strong>Стенд lite-kit.</strong> После включения ADB уберите его DNS из настроек<br>
+станции, иначе он ломает <code class="notranslate">quasar.yandex.net</code> и магазин.</li>
+<li><strong>SELinux permissive</strong> снижает защиту устройства. Это осознанный<br>
+компромисс ради root.</li>
+<li><strong>Проект не связан с Яндексом и Google.</strong> Торговые марки принадлежат<br>
+владельцам.</li>
+</ul>
+<hr>
+<h2>14. Лицензия и благодарности</h2>
+<p>MIT — см. <code class="notranslate">LICENSE</code> и <code class="notranslate">NOTICE.md</code>.</p>
+<ul>
+<li><a href="https://github.com/qprots/station-max">qprots/station-max</a> — эксплойт<br>
+Mali и база знаний по Station Max;</li>
+<li><a href="https://github.com/krevetkqqq/lite-kit">krevetkqqq/lite-kit</a> — включение<br>
+ADB через подмену DNS;</li>
+<li><a href="https://github.com/Genymobile/scrcpy">Genymobile/scrcpy</a> — экран и<br>
+управление;</li>
+<li><a href="https://github.com/mkj/dropbear">mkj/dropbear</a> — SSH на станции;</li>
+<li><a href="https://github.com/librespot-org/librespot">librespot</a>,<br>
+<a href="https://github.com/mikebrady/shairport-sync">shairport-sync</a>,<br>
+<a href="https://github.com/mikebrady/nqptp">nqptp</a>,<br>
+<a href="https://github.com/yuliskov/SmartTube">SmartTube</a> — медиа-часть проекта.</li>
+</ul>
+<hr>
+<p><em>Версия документа: 1.0 · 14.12.2026 · прошивка 5000000921</em></p>
+<div class="foot">Yandex Station Max toolkit &middot; MIT &middot;
+  github.com/broguesty-boop/yandex-station-max</div>
+</body>
+</html>
